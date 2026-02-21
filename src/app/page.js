@@ -12,7 +12,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { useState } from "react";
 
 function extractTextFromHTML(html) {
   const parser = new DOMParser();
@@ -20,7 +19,6 @@ function extractTextFromHTML(html) {
   return doc.body.textContent?.trim() || "";
 }
 
-// Form validation schema
 const formSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters long"),
   post: z
@@ -40,10 +38,9 @@ export default function Home() {
     },
   });
 
-  // Submit function
   const onSubmit = async (data) => {
     try {
-      const response = await fetch("http://localhost:5000/api/posts", {
+      const response = await fetch("/api/blog", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -52,7 +49,7 @@ export default function Home() {
       const result = await response.json();
       if (result.success) {
         alert("Post saved successfully!");
-        form.reset(); // Clear form after successful submission
+        form.reset();
       } else {
         alert("Error: " + result.error);
       }
@@ -65,7 +62,6 @@ export default function Home() {
     <div className="max-w-3xl mx-auto py-5">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          {/* Title Input Field */}
           <FormField
             control={form.control}
             name="title"
@@ -85,7 +81,6 @@ export default function Home() {
             )}
           />
 
-          {/* Post Content Field */}
           <FormField
             control={form.control}
             name="post"
