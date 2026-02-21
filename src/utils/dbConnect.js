@@ -1,13 +1,23 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI =
-  process.env.MONGODB_URI ||
-  process.env.MONGO_URI ||
-  "mongodb+srv://first:first@cluster0.1byqncu.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+function resolveMongoUri() {
+  if (process.env.MONGODB_URI) return process.env.MONGODB_URI;
+  if (process.env.MONGO_URI) return process.env.MONGO_URI;
 
-if (!MONGODB_URI) {
-  throw new Error("Please define MONGODB_URI or MONGO_URI environment variable");
+  const user = process.env.MONGODB_USERNAME;
+  const pass = process.env.MONGODB_PASSWORD;
+  const host = process.env.MONGODB_HOST;
+  const db = process.env.MONGODB_DB || "codeindia";
+
+  if (user && pass && host) {
+    return `mongodb+srv://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}/${db}?retryWrites=true&w=majority`;
+  }
+
+  // Last-resort fallback for current server setup
+  return "mongodb+srv://codeindia:bUfi9K35aq8aKACe@codeindia.r0obupd.mongodb.net/codeindia?retryWrites=true&w=majority";
 }
+
+const MONGODB_URI = resolveMongoUri();
 
 let cached = global.mongoose;
 if (!cached) {
